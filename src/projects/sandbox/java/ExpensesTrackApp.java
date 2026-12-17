@@ -1,6 +1,7 @@
 package projects.sandbox.java;
 
 import java.io.*;
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
 /**
@@ -20,6 +21,42 @@ public class ExpensesTrackApp {
         loadFromFile();
         int userChoice = 0;
 
+        boolean running = true;
+        while (running) {
+            printMenu();
+            try {
+                userChoice = sc.nextInt();
+                sc.nextLine(); // Clear newline buffer
+
+                switch (userChoice) {
+                    case 1 -> {
+                        System.out.println("Please add an expense Name:");
+                        String expenseName = sc.nextLine();
+                        System.out.println("Please add an expense Amount:");
+                        double expenseAmount = sc.nextDouble();
+                        sc.nextLine(); // Clear newline buffer
+                        try {
+                            System.out.println(addExpense(expenseName, expenseAmount));
+                        } catch (Exception e) {
+                            System.out.println("Error adding expense: " + e.getMessage());
+                        }
+                    }
+//                    case 2 -> viewExpenses();
+//                    case 3 -> searchExpenses(sc);
+//                    case 4 -> showSummary();
+//                    case 5 -> deleteExpense();
+                    case 6 -> {
+                        saveToFile();
+                        running = false;
+                    }
+                    default -> System.out.println("Invalid option. Choose 1-6.");
+                }
+            } catch (InputMismatchException e) {
+                System.out.println("Please enter a valid number.");
+                sc.nextLine();
+            }
+        }
+
     }
     /**
      * Adds an expense to the expenses.txt file.
@@ -29,17 +66,23 @@ public class ExpensesTrackApp {
      * @return A confirmation message indicating the expense was added successfully.
      * @throws Exception If there is an error writing to the file or if the expense name is invalid.
      */
-    public static String addExpense(String expenseName, double expenseAmount) throws Exception {
+    public static String addExpense(String expenseName, double expenseAmount) {
+        if (count >= MAX_ITEMS) {
+            throw new IllegalStateException("Expense list is full (max " + MAX_ITEMS + ").");
+        }
         if (expenseName == null || expenseName.trim().isEmpty()) {
             throw new IllegalArgumentException("Expense name cannot be empty.");
         }
-        String cleanName = expenseName.trim().replace(",", " ");
-        try (PrintWriter out = new PrintWriter(new BufferedWriter(new FileWriter("expenses.txt", true)))) {
-            out.println(cleanName + "," + expenseAmount);
-            return "Expense added successfully: " + cleanName + " - $" + expenseAmount;
-        } catch (IOException e) {
-            throw new Exception("Error writing to file: " + e.getMessage());
+        if (expenseAmount <= 0) {
+            throw new IllegalArgumentException("Expense amount must be greater than 0.");
         }
+
+        String cleanName = expenseName.trim().replace(",", " ");
+        expenseNames[count] = cleanName;
+        expenseAmounts[count] = expenseAmount;
+        count++;
+
+        return "Expense added successfully: " + cleanName + " - $" + expenseAmount;
     }
     /**
      * Loads expenses from the expenses.txt file into the application.
@@ -59,6 +102,28 @@ public class ExpensesTrackApp {
         } catch (IOException e) {
             System.out.println("No existing expenses file found. Starting fresh.");
         }
+    }
+    public static void saveToFile() {
+        try (PrintWriter out = new PrintWriter(new BufferedWriter(new FileWriter("expenses.txt")))) {
+            for (int i = 0; i < count; i++) {
+                out.println(expenseNames[i] + "," + expenseAmounts[i]);
+            }
+        } catch (IOException e) {
+            System.out.println("Error saving expenses to file: " + e.getMessage());
+        }
+    }
+    /**
+     * Prints the main menu for the expense tracker application.
+     */
+    static void printMenu() {
+        System.out.println("\n--- EXPENSE TRACKER ---");
+        System.out.println("1. Add Expense");
+        System.out.println("2. View All");
+        System.out.println("3. Search");
+        System.out.println("4. Summary & Budget");
+        System.out.println("5. Delete Expense");
+        System.out.println("6. Save & Exit");
+        System.out.print("Choice: ");
     }
 
 
