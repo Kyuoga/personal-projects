@@ -43,8 +43,8 @@ public class ExpensesTrackApp {
                     }
                     case 2 -> viewExpenses();
                     case 3 -> searchExpenses(sc);
-//                    case 4 -> showSummary();
-//                    case 5 -> deleteExpense(sc);
+                    case 4 -> expenseSummary();
+                    case 5 -> deleteExpense(sc);
                     case 6 -> {
                         saveToFile();
                         running = false;
@@ -59,12 +59,14 @@ public class ExpensesTrackApp {
 
     }
     /**
-     * Adds an expense to the expenses.txt file.
+     * Adds a new expense to the list of recorded expenses.
+     * Validates the input for expense name and amount, ensuring they meet the required criteria.
      *
-     * @param expenseName   The name of the expense.
-     * @param expenseAmount The amount of the expense.
-     * @return A confirmation message indicating the expense was added successfully.
-     * @throws Exception If there is an error writing to the file or if the expense name is invalid.
+     * @param expenseName   The name of the expense to be added.
+     * @param expenseAmount The amount of the expense to be added.
+     * @return A confirmation message indicating successful addition of the expense.
+     * @throws IllegalStateException    If the maximum number of expenses has been reached.
+     * @throws IllegalArgumentException If the expense name is empty or the amount is less than or equal to zero.
      */
     public static String addExpense(String expenseName, double expenseAmount) {
         if (count >= MAX_ITEMS) {
@@ -118,10 +120,76 @@ public class ExpensesTrackApp {
             }
         }
 
-        System.out.println("Total Price: $" + totalPrice);
-
         if (!found) {
             System.out.println("No expenses found matching: " + searchName);
+        } else {
+            System.out.printf("Total Price: $%.2f%n", totalPrice);
+        }
+    }
+    /**
+     * Displays a summary of all recorded expenses, including the total expenses and the highest expense amount.
+     */
+    public static void expenseSummary(){
+        viewExpenses();
+        System.out.printf("Total Expenses: $%.2f%n", getTotalExpenses());
+        System.out.printf("Highest Expense: $%.2f%n", getHighestExpense());
+    }
+    /**
+     * Calculates and returns the total expenses recorded in the application.
+     *
+     * @return The total expenses as a double value.
+     */
+    public static double getTotalExpenses() {
+        double total = 0;
+        for (int i = 0; i < count; i++) {
+            total += expenseAmounts[i];
+        }
+        return total;
+    }
+    /**
+     * Returns the highest expense amount recorded in the application.
+     *
+     * @return The highest expense amount, or 0 if no expenses are recorded.
+     */
+    public static double getHighestExpense() {
+        if (count == 0) {
+            return 0;
+        }
+        double highest = expenseAmounts[0];
+        for (int i = 1; i < count; i++) {
+            if (expenseAmounts[i] > highest) {
+                highest = expenseAmounts[i];
+            }
+        }
+        return highest;
+    }
+    /**
+     * Deletes an expense by name from the recorded expenses.
+     * If the expense is found, it is removed from the list; otherwise, a message is displayed indicating no match was found.
+     *
+     * @param sc The Scanner object used to read user input.
+     */
+    public static void deleteExpense(Scanner sc) {
+        System.out.println("Enter the expense name to delete:");
+        String deleteName = sc.nextLine().trim().toLowerCase();
+        boolean found = false;
+
+        for (int i = 0; i < count; i++) {
+            if (expenseNames[i].toLowerCase().contains(deleteName)) {
+                System.out.printf("Deleting: %s - $%.2f%n", expenseNames[i], expenseAmounts[i]);
+                // Shift remaining expenses left
+                for (int j = i; j < count - 1; j++) {
+                    expenseNames[j] = expenseNames[j + 1];
+                    expenseAmounts[j] = expenseAmounts[j + 1];
+                }
+                count--;
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            System.out.println("No expenses found matching: " + deleteName);
         }
     }
     /**
