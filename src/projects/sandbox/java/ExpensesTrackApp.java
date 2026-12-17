@@ -26,7 +26,7 @@ public class ExpensesTrackApp {
             printMenu();
             try {
                 userChoice = sc.nextInt();
-                sc.nextLine(); // Clear newline buffer
+                sc.nextLine();
 
                 switch (userChoice) {
                     case 1 -> {
@@ -34,17 +34,17 @@ public class ExpensesTrackApp {
                         String expenseName = sc.nextLine();
                         System.out.println("Please add an expense Amount:");
                         double expenseAmount = sc.nextDouble();
-                        sc.nextLine(); // Clear newline buffer
+                        sc.nextLine();
                         try {
                             System.out.println(addExpense(expenseName, expenseAmount));
                         } catch (Exception e) {
                             System.out.println("Error adding expense: " + e.getMessage());
                         }
                     }
-//                    case 2 -> viewExpenses();
-//                    case 3 -> searchExpenses(sc);
+                    case 2 -> viewExpenses();
+                    case 3 -> searchExpenses(sc);
 //                    case 4 -> showSummary();
-//                    case 5 -> deleteExpense();
+//                    case 5 -> deleteExpense(sc);
                     case 6 -> {
                         saveToFile();
                         running = false;
@@ -83,6 +83,46 @@ public class ExpensesTrackApp {
         count++;
 
         return "Expense added successfully: " + cleanName + " - $" + expenseAmount;
+    }
+    /**
+     * Displays all recorded expenses in the console.
+     * If no expenses are recorded, it informs the user accordingly.
+     */
+    public static void viewExpenses() {
+        if (count == 0) {
+            System.out.println("No expenses recorded.");
+            return;
+        }
+        System.out.println("\n--- All Expenses ---");
+        for (int i = 0; i < count; i++) {
+            System.out.printf("%d. %s - $%.2f%n", i + 1, expenseNames[i], expenseAmounts[i]);
+        }
+    }
+    /**
+     * Searches for expenses by name and displays matching results along with the total price of those expenses.
+     *
+     * @param sc The Scanner object used to read user input.
+     */
+    public static void searchExpenses(Scanner sc) {
+        double totalPrice = 0;
+
+        System.out.println("Enter the expense name to search:");
+        String searchName = sc.nextLine().trim().toLowerCase();
+        boolean found = false;
+
+        for (int i = 0; i < count; i++) {
+            if (expenseNames[i].toLowerCase().contains(searchName)) {
+                System.out.printf("%d. %s - $%.2f%n", i + 1, expenseNames[i], expenseAmounts[i]);
+                totalPrice += expenseAmounts[i];
+                found = true;
+            }
+        }
+
+        System.out.println("Total Price: $" + totalPrice);
+
+        if (!found) {
+            System.out.println("No expenses found matching: " + searchName);
+        }
     }
     /**
      * Loads expenses from the expenses.txt file into the application.
