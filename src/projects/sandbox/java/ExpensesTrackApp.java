@@ -223,7 +223,7 @@ public class ExpensesTrackApp {
     /**
      * Prints the main menu for the expense tracker application.
      */
-    static void printMenu() {
+    public static void printMenu() {
         System.out.println("\n--- EXPENSE TRACKER ---");
         System.out.println("1. Add Expense");
         System.out.println("2. View All");
@@ -233,6 +233,5 @@ public class ExpensesTrackApp {
         System.out.println("6. Save & Exit");
         System.out.print("Choice: ");
     }
-
 
 }
